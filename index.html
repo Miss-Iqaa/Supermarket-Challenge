@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Supermarket Shopping Challenge</title>
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & DESIGN SYSTEM (Bright, Rounded, High Contrast for Kids)
+           ========================================================================== */
+        :root {
+            --font-primary: 'Fredoka One', 'Comic Sans MS', 'Segoe UI', sans-serif;
+            --color-bg: #E0F2FE;
+            --color-primary: #0EA5E9;
+            --color-primary-dark: #0369A1;
+            --color-secondary: #F59E0B;
+            --color-success: #22C55E;
+            --color-danger: #EF4444;
+            --color-text-dark: #1E293B;
+            --color-text-light: #FFFFFF;
+            --card-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            --border-radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background-color: var(--color-bg);
+            color: var(--color-text-dark);
+            overflow: hidden; 
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Viewport-Locked Screen Layout */
+        .screen {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            padding: 15px;
+            box-sizing: border-box;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            background-image: url('images/background_image.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Buttons & Components */
+        .btn {
+            font-family: var(--font-primary);
+            padding: 12px 28px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b57c04;
+            transition: transform 0.1s, box-shadow 0.1s;
+            margin: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-orange { background-color: var(--color-secondary); color: white; box-shadow: 0 5px 0 #b57c04; }
+        .btn-blue { background-color: var(--color-primary); color: white; box-shadow: 0 5px 0 #025a87; }
+        .btn-green { background-color: var(--color-success); color: white; box-shadow: 0 5px 0 #167e35; }
+        .btn-red { background-color: var(--color-danger); color: white; box-shadow: 0 5px 0 #a62626; }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 transparent;
+        }
+
+        /* HUD Bar Proportions */
+        .hud-bar {
+            width: 100%;
+            max-width: 1100px;
+            height: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0 25px;
+            border-radius: 50px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 15px;
+            border: 3px solid var(--color-primary);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .hud-item {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0fdf4;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 2px solid #bbf7d0;
+        }
+
+        .hud-btn-home {
+            background: var(--color-primary);
+            color: white;
+            border: 2px solid var(--color-primary-dark);
+            border-radius: 20px;
+            padding: 4px 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-family: var(--font-primary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 3px 0 var(--color-primary-dark);
+        }
+
+        .hud-btn-home:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 transparent;
+        }
+
+        /* ==========================================================================
+           HOME SCREEN STYLE
+           ========================================================================== */
+        .home-card {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 35px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            border: 5px solid var(--color-primary);
+            text-align: center;
+            max-width: 750px;
+            width: 100%;
+        }
+
+        .title-container { text-align: center; margin-bottom: 25px; animation: float 3s ease-in-out infinite; }
+        .game-title { font-size: 3rem; color: var(--color-primary-dark); text-shadow: 3px 3px 0px #fff; }
+        .game-subtitle { font-size: 1.5rem; color: #047857; background: #A7F3D0; padding: 4px 18px; border-radius: 30px; display: inline-block; }
+        .cart-animation-container { font-size: 5rem; margin-bottom: 15px; animation: drive 4s linear infinite; }
+
+        /* ==========================================================================
+           HOW TO PLAY SCREEN STYLE
+           ========================================================================== */
+        .info-panel { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: var(--border-radius); max-width: 650px; width: 100%; box-shadow: var(--card-shadow); border: 5px solid var(--color-secondary); }
+        .info-step { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; background: #FEF3C7; padding: 12px; border-radius: 15px; }
+        .step-num { background: var(--color-secondary); color: white; font-size: 1.6rem; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0;}
+        .step-text { font-size: 1.15rem; }
+
+        /* ==========================================================================
+           SECTION 1: MEET THE CUSTOMERS SCREEN STYLE
+           ========================================================================== */
+        .intro-title-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 30px;
+            border-radius: 30px;
+            margin-bottom: 10px;
+            border: 3px solid var(--color-primary);
+        }
+        
+        .customers-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 950px;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+        }
+
+        .customer-intro-card {
+            display: flex;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 12px 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            align-items: center;
+            gap: 20px;
+            border: 3px solid var(--color-primary);
+        }
+
+        .avatar-box { text-align: center; min-width: 100px; }
+        .avatar-img { font-size: 3rem; background: #E0F2FE; border-radius: 50%; width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; margin: 0 auto 3px; border: 2px solid var(--color-primary); }
+        .avatar-name { font-size: 1.1rem; font-weight: bold; color: var(--color-primary-dark); }
+        .bubble-text { background: #F1F5F9; padding: 10px 15px; border-radius: 15px; font-size: 1.1rem; flex-grow: 1; line-height: 1.4; }
+        .basket-preview { margin-top: 6px; background: #FFFBEB; padding: 6px 12px; border-radius: 10px; border: 2px dashed var(--color-secondary); display: flex; align-items: center; gap: 15px;}
+        .preview-title { font-size: 0.85rem; color: #B45309; text-transform: uppercase; font-weight: bold;}
+        .preview-items { font-size: 1.6rem; display: flex; gap: 8px; }
+        .not-bought-item { position: relative; display: inline-block; }
+        .not-bought-item::after { content: "❌"; position: absolute; top: -4px; right: -4px; font-size: 0.8rem; }
+
+        /* ==========================================================================
+           ACTIVITY 1: TICK THE CORRECT ITEMS SCREEN STYLE
+           ========================================================================== */
+        .activity-container {
+            background: rgba(255, 255, 255, 0.92);
+            max-width: 850px;
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            border: 5px solid var(--color-primary);
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .quiz-speech {
+            font-size: 1.25rem;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 15px;
+            border-left: 6px solid var(--color-primary);
+            margin-bottom: 15px;
+            text-align: left;
+            line-height: 1.5;
+            flex-shrink: 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 5px;
+            align-content: start;
+        }
+
+        .option-card {
+            background: white;
+            border: 3px solid #CBD5E1;
+            border-radius: 15px;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .option-card input { display: none; }
+        .option-emoji { font-size: 2.2rem; }
+        .option-label { font-size: 0.95rem; font-weight: bold; }
+        .option-card.selected { background: #E0F2FE; border-color: var(--color-primary); transform: scale(1.02); }
+        .option-card.correct-ans { background: #DCFCE7 !important; border-color: var(--color-success) !important; animation: popCheck 0.3s ease-out; }
+        .option-card.wrong-ans { background: #FEE2E2 !important; border-color: var(--color-danger) !important; animation: shake 0.3s ease-in-out; }
+
+        .explanation-box {
+            background: #EFF6FF;
+            border: 2px solid #BFDBFE;
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            color: var(--color-primary-dark);
+            display: none;
+            flex-shrink: 0;
+        }
+
+        /* Feedback Pop-up styles for Activities */
+        .feedback-popup-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            z-index: 500;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--border-radius);
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            animation: fadeInModal 0.2s ease-out;
+        }
+
+        .feedback-popup-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 5px solid var(--color-primary);
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ==========================================================================
+           ACTIVITY 2 & 3 COMMON SIDE PANEL GAME BOARD
+           ========================================================================== */
+        .game-board {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 1200px;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: var(--card-shadow);
+            border: 4px solid var(--color-primary);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .shelf-container {
+            background: rgba(252, 211, 77, 0.95);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.2), var(--card-shadow);
+            border: 5px solid #b45309;
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            grid-auto-rows: 95px;
+            gap: 10px;
+            overflow-y: auto;
+            align-content: start;
+        }
+
+        .shelf-item {
+            background: white;
+            border-radius: 12px;
+            padding: 6px;
+            text-align: center;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+            cursor: grab;
+            border: 2px solid #fcfbf7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        .shelf-item:hover { transform: scale(1.05); }
+        .shelf-item .item-emoji { pointer-events: none; font-size: 2rem; }
+        .shelf-item .item-label { pointer-events: none; font-size: 0.8rem; font-weight: bold; margin-top: 2px; }
+
+        .cart-zone {
+            background: rgba(226, 232, 240, 0.95);
+            border: 4px dashed #64748B;
+            border-radius: var(--border-radius);
+            padding: 10px;
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 3.5rem;
+            position: relative;
+            flex-shrink: 0;
+            box-shadow: var(--card-shadow);
+        }
+
+        .cart-zone.drag-over { background: #BBF7D0; border-color: var(--color-success); }
+        .cart-label { position: absolute; font-size: 1rem; bottom: 3px; color: #475569; font-weight: bold; background: rgba(255,255,255,0.85); padding: 1px 8px; border-radius: 10px; }
+        .dragging { opacity: 0.6; transform: scale(1.1); z-index: 9999 !important; }
+
+        .rush-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--border-radius);
+            text-align: center;
+        }
+
+        /* ==========================================================================
+           ACTIVITY 3: CHECKOUT SCANNER & CONVEYOR BELT STYLE
+           ========================================================================== */
+        .conveyor-belt-container {
+            background: #334155;
+            border-radius: var(--border-radius);
+            padding: 20px 15px;
+            border-bottom: 12px solid #1E293B;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .scanner-item {
+            background: #FFFFFF;
+            border: 4px solid #94A3B8;
+            border-radius: 15px;
+            width: 100px;
+            height: 110px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        
+        .scanner-item:active { transform: scale(0.95); }
+        .scanner-item.scanned { border-color: var(--color-success); background: #DCFCE7; }
+        .scanner-item .price-tag { font-size: 0.9rem; background: #F1F5F9; padding: 2px 6px; border-radius: 6px; margin-top: 2px; font-weight: bold; color: #475569;}
+        .scanner-item.scanned .price-tag { background: #22C55E; color: white;}
+
+        .laser-line {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 6px;
+            background: #EF4444;
+            box-shadow: 0 0 10px #EF4444;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .laser-active { animation: laserScanAnim 0.25s ease-out; }
+
+        @keyframes laserScanAnim {
+            0% { opacity: 0; transform: translateY(0); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(110px); }
+        }
+
+        .billing-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid var(--color-primary);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .choice-panel-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 10px;
+        }
+
+        .choice-btn {
+            background: #F59E0B;
+            color: white;
+            font-family: var(--font-primary);
+            font-size: 1.5rem;
+            border: none;
+            padding: 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b57c04;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .choice-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 transparent; }
+
+        /* ==========================================================================
+           FINAL RESULTS SCREEN STYLE
+           ========================================================================== */
+        .results-panel { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: var(--border-radius); max-width: 550px; width: 100%; box-shadow: var(--card-shadow); border: 6px solid var(--color-success); text-align: center; }
+        .badge-display { font-size: 4.5rem; margin-bottom: 5px; animation: float 3s ease-in-out infinite; }
+        .badge-title { font-size: 1.8rem; color: var(--color-primary-dark); margin-bottom: 15px;}
+        .stats-table { width: 100%; margin-bottom: 20px; border-collapse: collapse; }
+        .stats-table td { padding: 10px; font-size: 1.2rem; border-bottom: 2px solid #E2E8F0; }
+        .stats-table td:last-child { font-weight: bold; text-align: right;}
+
+        /* ==========================================================================
+           SETTINGS SCREEN STYLE (TEACHER PANEL)
+           ========================================================================== */
+        .settings-panel { background: rgba(255, 255, 255, 0.95); padding: 25px; border-radius: var(--border-radius); max-width: 850px; width: 100%; height: 90vh; display: flex; flex-direction: column; box-shadow: var(--card-shadow); border: 5px solid #475569; }
+        .settings-scroll-area { flex-grow: 1; overflow-y: auto; padding-right: 10px; margin-bottom: 15px;}
+        .settings-section { background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; border-left: 6px solid var(--color-primary); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .settings-section h3 { margin-bottom: 10px; color: #334155; font-size: 1.15rem;}
+        .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; }
+        .setting-row label { font-size: 1rem; font-weight: bold; }
+        .teacher-edit-item { background: #F8FAFC; border: 2px solid #E2E8F0; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 0.95rem; position: relative; }
+
+        /* Keyframes & Utilities */
+        .timer-green { color: var(--color-success); }
+        .timer-orange { color: var(--color-secondary); }
+        .timer-red { color: var(--color-danger); animation: pulse 0.5s infinite alternate; }
+        .floating-score { position: absolute; font-size: 1.8rem; font-weight: bold; pointer-events: none; animation: floatUp 0.8s ease-out forwards; z-index: 1000; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes drive { 0%, 100% { transform: translateX(-15px); } 50% { transform: translateX(15px); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+        @keyframes popCheck { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-40px); } }
+        @keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.05); } }
+        
+        .wiggle-element { animation: shake 0.3s ease-in-out 2; }
+        .confetti { position: fixed; width: 10px; height: 10px; z-index: 999; animation: confettiDrop 2.2s linear forwards; }
+        @keyframes confettiDrop { 0% { transform: translateY(-10px) rotate(0deg); opacity: 1; } 100% { transform: translateY(102vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="home-screen" class="screen active">
+        <div class="home-card">
+            <div class="title-container">
+                <h1 class="game-title">🛒 Supermarket Shopping Challenge</h1>
+                <span class="game-subtitle">Read • Choose • Shop!</span>
+            </div>
+            <div class="cart-animation-container">🛒</div>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center;">
+                <button class="btn btn-orange" onclick="startGameSession(false)">▶ Start Game</button>
+                <button class="btn btn-green" onclick="startGameSession(true)">🧾 Checkout Game Mode</button>
+                <button class="btn btn-blue" onclick="changeScreen('settings-screen')">⚙ Settings</button>
+                <button class="btn btn-orange" onclick="changeScreen('how-to-play')">📖 How To Play</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="how-to-play" class="screen">
+        <div class="info-panel">
+            <h2 style="text-align:center; margin-bottom: 15px; font-size:1.8rem; color:var(--color-secondary)">📖 How To Play</h2>
+            <div class="info-step">
+                <div class="step-num">1</div>
+                <div class="step-text">Read each customer's shopping list carefully.</div>
+            </div>
+            <div class="info-step">
+                <div class="step-num">2</div>
+                <div class="step-text">Choose the correct items in the sorting activity.</div>
+            </div>
+            <div class="info-step">
+                <div class="step-num">3</div>
+                <div class="step-text">Race the clock in the Supermarket Mini-Game dropzone!</div>
+            </div>
+            <div class="info-step">
+                <div class="step-num">4</div>
+                <div class="step-text">Scan items on the belt and pick the right bill total!</div>
+            </div>
+            <div style="text-align: center; margin-top:15px;">
+                <button class="btn btn-orange" onclick="changeScreen('home-screen')">Back to Menu 🏠</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="intro-screen" class="screen">
+        <div class="intro-title-card">
+            <h2 style="font-size: 1.8rem; color: var(--color-primary-dark);">👋 Meet The Customers!</h2>
+        </div>
+        <div class="customers-wrapper" id="intro-customers-list"></div>
+        <div style="margin-top:10px; flex-shrink:0;">
+            <button class="btn btn-orange" onclick="startCampaignProgression()">Continue ➔</button>
+        </div>
+    </div>
+
+    <div id="activity1-screen" class="screen">
+        <div class="hud-bar">
+            <button class="hud-btn-home" onclick="returnToMainMenu()">🏠 Home</button>
+            <div class="hud-item" id="act1-progress">Customer 1 of 5</div>
+            <div class="hud-item" style="background:#eff6ff; border-color:#bfdbfe;" id="act1-score">Score: 0</div>
+        </div>
+        <div class="activity-container">
+            <div id="act1-popup-overlay" class="feedback-popup-overlay">
+                <div id="act1-popup-card" class="feedback-popup-card">
+                    <h2 id="act1-popup-title" style="font-size: 2.5rem; margin-bottom: 10px;">Correct!</h2>
+                    <p id="act1-popup-text" style="font-size: 1.2rem; margin-bottom: 20px; line-height: 1.4; color: #475569;"></p>
+                    <button id="act1-popup-btn" class="btn btn-blue" onclick="closeAct1Popup()">Next Customer ➔</button>
+                </div>
+            </div>
+
+            <h2 id="act1-customer-title" style="margin-bottom:10px; font-size:1.5rem; color:var(--color-primary-dark)">Sarah's Request</h2>
+            <div class="quiz-speech" id="act1-speech-text">Speech Text</div>
+            <div class="options-grid" id="act1-options-container"></div>
+            <div class="explanation-box" id="act1-explanation">Explanation context block.</div>
+            <div style="margin-top: 12px; flex-shrink:0;">
+                <button class="btn btn-green" id="act1-action-btn" onclick="checkActivity1Answer()">Check Answer ✔</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="activity2-screen" class="screen">
+        <div class="hud-bar">
+            <button class="hud-btn-home" onclick="returnToMainMenu()">🏠 Home</button>
+            <div class="hud-item" id="act2-progress">Customer 1 of 5</div>
+            <div class="hud-item" id="act2-timer"><span id="timer-sec">30</span>s</div>
+            <div class="hud-item" style="background:#eff6ff; border-color:#bfdbfe;" id="act2-score">Score: 0</div>
+        </div>
+        <div class="game-board" style="position: relative;">
+            <div id="act2-popup-overlay" class="feedback-popup-overlay" style="border-radius: var(--border-radius); border: 5px solid var(--color-primary);">
+                <div id="act2-popup-card" class="feedback-popup-card">
+                    <h2 id="act2-popup-title" style="font-size: 2.5rem; margin-bottom: 10px;">Success!</h2>
+                    <p id="act2-popup-text" style="font-size: 1.2rem; margin-bottom: 20px; line-height: 1.4; color: #475569;"></p>
+                    <div id="act2-popup-actions">
+                        <button id="act2-popup-btn" class="btn btn-blue" onclick="closeAct2Popup()">Next ➔</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="left-panel">
+                <div style="text-align: center; background:white; padding:10px; border-radius:15px; border:2px solid #e2e8f0; flex-shrink:0; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div id="act2-avatar" style="font-size:3.5rem;">👩</div>
+                    <h3 id="act2-customer-name" style="font-size:1.3rem; color:var(--color-primary-dark);">Sarah</h3>
+                </div>
+                <div class="quiz-speech" id="act2-speech-text" style="flex-grow:1; margin: 10px 0 0 0; font-size:1.05rem; overflow-y:auto; background: white;">
+                    Speech Text
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="rush-overlay" id="rush-status-overlay">
+                    <h2 id="rush-status-title" style="font-size:2.5rem; margin-bottom:5px;">Excellent!</h2>
+                    <p id="rush-status-desc" style="font-size:1.3rem; color:#475569;">Shopping Complete!</p>
+                    <div id="rush-status-buttons" style="margin-top:15px; display:none;">
+                        <button class="btn btn-red" onclick="retryCurrentAct2Customer()">Try Again</button>
+                        <button class="btn btn-orange" onclick="nextAct2Customer()">Next Customer</button>
+                    </div>
+                </div>
+                <div class="shelf-container" id="shelf-items-grid"></div>
+                <div class="cart-zone" id="shopping-cart-dropzone">
+                    <div class="cart-label">🛒 DRAG ITEMS INTO CART HERE</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="activity3-screen" class="screen">
+        <div class="hud-bar">
+            <button class="hud-btn-home" onclick="returnToMainMenu()">🏠 Home</button>
+            <div class="hud-item" id="act3-progress">Customer 1 of 5</div>
+            <div class="hud-item" id="act3-timer"><span id="timer-sec-act3">30</span>s</div>
+            <div class="hud-item" style="background:#eff6ff; border-color:#bfdbfe;" id="act3-score">Score: 0</div>
+        </div>
+        <div class="game-board" style="position: relative;">
+            <div id="act3-popup-overlay" class="feedback-popup-overlay" style="border-radius: var(--border-radius); border: 5px solid var(--color-primary);">
+                <div id="act3-popup-card" class="feedback-popup-card">
+                    <h2 id="act3-popup-title" style="font-size: 2.5rem; margin-bottom: 10px;">Perfect Register!</h2>
+                    <p id="act3-popup-text" style="font-size: 1.2rem; margin-bottom: 20px; line-height: 1.4; color: #475569;"></p>
+                    <div id="act3-popup-actions">
+                        <button id="act3-popup-btn" class="btn btn-blue" onclick="closeAct3Popup()">Next Round ➔</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="left-panel">
+                <div style="text-align: center; background:white; padding:10px; border-radius:15px; border:2px solid #e2e8f0; flex-shrink:0; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div id="act3-avatar" style="font-size:3.5rem;">👩</div>
+                    <h3 id="act3-customer-name" style="font-size:1.3rem; color:var(--color-primary-dark);">Sarah</h3>
+                </div>
+                <div class="quiz-speech" id="act3-speech-text" style="flex-grow:1; margin: 10px 0 0 0; font-size:1.05rem; overflow-y:auto; background: white;">
+                    Speech Text
+                </div>
+            </div>
+            <div class="right-panel">
+                <div class="rush-overlay" id="act3-status-overlay">
+                    <h2 id="act3-status-title" style="font-size:2.5rem; margin-bottom:5px;">Excellent!</h2>
+                    <p id="act3-status-desc" style="font-size:1.3rem; color:#475569;">Checkout Complete!</p>
+                    <div id="act3-status-buttons" style="margin-top:15px; display:none;">
+                        <button class="btn btn-red" onclick="retryCurrentAct3Customer()">Try Again</button>
+                        <button class="btn btn-orange" onclick="nextAct3Customer()">Next Round</button>
+                    </div>
+                </div>
+                
+                <h3 style="color: var(--color-primary-dark); font-size:1.2rem; margin-bottom:-5px;">⚡ Tap to Scan items from the text!</h3>
+                <div class="conveyor-belt-container" id="act3-conveyor-belt"></div>
+                
+                <div class="billing-panel">
+                    <h3 style="font-size: 1.3rem; margin-bottom: 5px;">💰 Total Correct Bill Amount</h3>
+                    <div style="font-size:1.1rem; color:#475569; margin-bottom: 5px;" id="act3-scanned-summary">Current Total Scanned: $0</div>
+                    <div class="choice-panel-grid" id="act3-choices-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="results-screen" class="screen">
+        <div class="results-panel">
+            <div class="badge-display" id="res-badge">🥇</div>
+            <h2 class="badge-title" id="res-rank-title">Excellent Shopper!</h2>
+            <table class="stats-table">
+                <tr><td>Activity 1 Score:</td><td id="res-act1-score">0 / 50</td></tr>
+                <tr><td>Activity 2 Score:</td><td id="res-act2-score">0 / 50</td></tr>
+                <tr><td>Activity 3 Score:</td><td id="res-act3-score">0 / 50</td></tr>
+                <tr><td>Time Bonus:</td><td id="res-time-bonus">0</td></tr>
+                <tr style="background: #f0fdf4; border-top:3px solid var(--color-success)">
+                    <td style="color:var(--color-success)">Final Score:</td>
+                    <td id="res-total-score" style="color:var(--color-success)">0</td>
+                </tr>
+            </table>
+            <div>
+                <button class="btn btn-orange" onclick="restartCurrentSessionMode()">Play Again 🔄</button>
+                <button class="btn btn-blue" onclick="changeScreen('home-screen')">Home 🏠</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-screen" class="screen">
+        <div class="settings-panel">
+            <h2 style="margin-bottom: 15px; color:#1e293b; text-align:center; font-size:1.5rem;">⚙ Teacher Settings Panel</h2>
+            <div class="settings-scroll-area">
+                <div class="settings-section">
+                    <h3>System Toggles</h3>
+                    <div class="setting-row"><label>Background Music (BGM)</label><input type="checkbox" id="set-toggle-bgm" checked></div>
+                    <div class="setting-row"><label>Sound Effects (SFX)</label><input type="checkbox" id="set-toggle-sfx" checked></div>
+                    <div class="setting-row"><label>Confetti Effects</label><input type="checkbox" id="set-toggle-confetti" checked></div>
+                    <div class="setting-row"><label>Animations System</label><input type="checkbox" id="set-toggle-animations" checked></div>
+                    <div class="setting-row"><label>BGM Volume Level</label><input type="range" id="set-vol-bgm" min="0" max="1" step="0.1" value="0.5"></div>
+                    <div class="setting-row"><label>SFX Volume Level</label><input type="range" id="set-vol-sfx" min="0" max="1" step="0.1" value="0.7"></div>
+                    <div class="setting-row"><label>Mini Game Countdown Duration (sec)</label><input type="number" id="set-timer-duration" min="5" max="120" value="30"></div>
+                    <div class="setting-row"><label>Shuffle Customers List</label><input type="checkbox" id="set-shuffle-customers"></div>
+                    <div class="setting-row"><label>Shuffle Shelf Layout Grid</label><input type="checkbox" id="set-shuffle-items" checked></div>
+                </div>
+                <div class="settings-section">
+                    <h3>Data Transfer Management</h3>
+                    <div style="display: flex; gap:10px;">
+                        <button class="btn btn-blue" style="font-size:0.9rem; padding:8px 15px;" onclick="exportTeacherData()">Export Configuration JSON</button>
+                        <button class="btn btn-green" style="font-size:0.9rem; padding:8px 15px;" onclick="document.getElementById('import-file-input').click()">Import Configuration JSON</button>
+                        <input type="file" id="import-file-input" style="display:none;" accept=".json" onchange="importTeacherData(event)">
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3>Edit Customers & Core Reading Passages</h3>
+                        <button class="btn btn-green" style="font-size: 0.85rem; padding: 6px 12px; margin: 0;" onclick="addNewCustomerToSettings()">➕ Add Customer</button>
+                    </div>
+                    <div id="teacher-customers-edit-container"></div>
+                </div>
+            </div>
+            <div style="text-align: center; flex-shrink:0;">
+                <button class="btn btn-green" onclick="saveSettingsForm()">Save & Apply ✔</button>
+                <button class="btn btn-red" onclick="resetDefaultSettings()">Reset Defaults</button>
+                <button class="btn btn-blue" onclick="changeScreen('home-screen')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_ITEMS_CATALOG = {
+            "Bread": { label: "Bread", emoji: "🍞", price: 2 }, "Milk": { label: "Milk", emoji: "🥛", price: 3 },
+            "Eggs": { label: "Eggs", emoji: "🥚", price: 4 }, "Banana": { label: "Banana", emoji: "🍌", price: 1 },
+            "Apple": { label: "Apple", emoji: "🍎", price: 2 }, "Rice": { label: "Rice", emoji: "🍚", price: 5 },
+            "Beef": { label: "Beef", emoji: "🥩", price: 8 }, "Vegetables": { label: "Vegetables", emoji: "🥦", price: 3 },
+            "Fish": { label: "Fish", emoji: "🐟", price: 7 }, "Sandwiches": { label: "Sandwiches", emoji: "🥪", price: 4 },
+            "Crisps": { label: "Crisps", emoji: "🥔", price: 2 }, "Fizzy Drinks": { label: "Fizzy Drinks", emoji: "🥤", price: 3 },
+            "Sweets": { label: "Sweets", emoji: "🍬", price: 2 }, "Yogurt": { label: "Yogurt", emoji: "🍮", price: 2 },
+            "Grapes": { label: "Grapes", emoji: "🍇", price: 4 }, "Nuts": { label: "Nuts", emoji: "🥜", price: 5 },
+            "Donut": { label: "Donut", emoji: "🍩", price: 2 }, "Pasta": { label: "Pasta", emoji: "🍝", price: 4 },
+            "Cheese": { label: "Cheese", emoji: "🧀", price: 5 }, "Beans": { label: "Beans", emoji: "🫘", price: 3 }
+        };
+
+        const DEFAULT_CUSTOMERS = [
+            { id: 1, name: "Sarah", avatar: "👩", text: "Hi! I need some food for breakfast. I want to buy bread, milk and eggs. I also feel like buying an apple, but I think I'll go for a banana instead.", correct: ["Bread", "Milk", "Eggs", "Banana"], wrong: ["Apple"], explanation: "Sarah changed her mind. She bought a banana instead of an apple." },
+            { id: 2, name: "Adam", avatar: "👨", text: "I'm having dinner with my family tonight. I need rice, beef and vegetables. I wanted to buy fish, but my children don't like it, so I'll buy beef instead.", correct: ["Rice", "Beef", "Vegetables"], wrong: ["Fish"], explanation: "Adam bought beef instead of fish because his children don't like fish." },
+            { id: 3, name: "Lily", avatar: "👧", text: "I'm going on a picnic. I need sandwiches, crisps and fizzy drinks. I was going to buy sweets, but I already have some at home.", correct: ["Sandwiches", "Crisps", "Fizzy Drinks"], wrong: ["Sweets"], explanation: "Lily didn't buy sweets because she already has some at home." },
+            { id: 4, name: "Ben", avatar: "👦", text: "I want something healthy. I need yogurt, grapes and nuts. I thought about buying a donut, but I'll leave it for another day.", correct: ["Yogurt", "Grapes", "Nuts"], wrong: ["Donut"], explanation: "Ben chose to stay healthy and left the donut for another day." },
+            { id: 5, name: "Emma", avatar: "👩‍🦰", text: "I'm making pasta for dinner. I need pasta, cheese and beans. I wanted to buy an apple, but I don't need any fruit today.", correct: ["Pasta", "Cheese", "Beans"], wrong: ["Apple"], explanation: "Emma didn't buy an apple because she doesn't need any fruit today." }
+        ];
+
+        let gameConfig = {
+            audioBgmActive: true, audioSfxActive: true, confettiActive: true, animationsActive: true,
+            volumeBgm: 0.5, volumeSfx: 0.7, timerDuration: 30, shuffleCustomers: false, shuffleItems: true,
+            customers: JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS)), itemsCatalog: JSON.parse(JSON.stringify(DEFAULT_ITEMS_CATALOG))
+        };
+
+        let activeSessionState = { 
+            currentCustomerIndex: 0, scoreAct1: 0, scoreAct2: 0, scoreAct3: 0, 
+            act2TimeBonusTotal: 0, act3TimeBonusTotal: 0, act1AnswersSelected: [], 
+            act2ItemsCollected: [], act3ItemsScanned: [], timerIntervalId: null, 
+            timerRemainingSeconds: 0, isStandaloneAct3: false, act2IsSuccess: false, act3IsSuccess: false
+        };
+        let activeTouchElementRef = null;
+
+        const audioAssets = { bgm: new Audio('audio/bgm.mp3'), click: new Audio('audio/click.mp3'), correct: new Audio('audio/correct.mp3'), wrong: new Audio('audio/wrong.mp3'), ding: new Audio('audio/ding.mp3'), countdown: new Audio('audio/countdown.mp3'), victory: new Audio('audio/victory.mp3') };
+        audioAssets.bgm.loop = true;
+
+        function playAudio(trackKey) {
+            if (!gameConfig.audioSfxActive && trackKey !== 'bgm') return;
+            if (!gameConfig.audioBgmActive && trackKey === 'bgm') return;
+            try {
+                let audioObj = audioAssets[trackKey];
+                audioObj.volume = (trackKey === 'bgm') ? gameConfig.volumeBgm : gameConfig.volumeSfx;
+                if(trackKey !== 'bgm') audioObj.currentTime = 0;
+                audioObj.play().catch(()=>{});
+            } catch(e) {}
+        }
+
+        function stopAudio(trackKey) { try { audioAssets[trackKey].pause(); } catch(e){} }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            let saved = localStorage.getItem('supermarket_game_config');
+            if(saved) { try { gameConfig = Object.assign(gameConfig, JSON.parse(saved)); } catch(e){} }
+            buildTeacherSettingsUI();
+            document.body.addEventListener('click', () => { playAudio('bgm'); }, { once: true });
+        });
+
+        function changeScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            if(screenId === 'settings-screen') {
+                buildTeacherSettingsUI();
+            }
+        }
+
+        function returnToMainMenu() {
+            clearInterval(activeSessionState.timerIntervalId);
+            // Close any left open popups
+            document.getElementById('act1-popup-overlay').style.display = 'none';
+            document.getElementById('act2-popup-overlay').style.display = 'none';
+            document.getElementById('act3-popup-overlay').style.display = 'none';
+            changeScreen('home-screen');
+        }
+
+        function startGameSession(standaloneCheckout = false) {
+            activeSessionState.scoreAct1 = 0; activeSessionState.scoreAct2 = 0; activeSessionState.scoreAct3 = 0;
+            activeSessionState.act2TimeBonusTotal = 0; activeSessionState.act3TimeBonusTotal = 0; activeSessionState.currentCustomerIndex = 0;
+            activeSessionState.isStandaloneAct3 = standaloneCheckout;
+            
+            if (gameConfig.shuffleCustomers) gameConfig.customers.sort(() => Math.random() - 0.5);
+            
+            if(standaloneCheckout) {
+                startActivity3Challenge();
+            } else {
+                renderIntroMeetCustomersView();
+                changeScreen('intro-screen');
+            }
+        }
+
+        function restartCurrentSessionMode() {
+            startGameSession(activeSessionState.isStandaloneAct3);
+        }
+
+        function renderIntroMeetCustomersView() {
+            const container = document.getElementById('intro-customers-list');
+            container.innerHTML = '';
+            gameConfig.customers.forEach(cust => {
+                let basketHTML = cust.correct.map(item => `<span>${gameConfig.itemsCatalog[item]?.emoji || "📦"}</span>`).join('');
+                let notBoughtHTML = cust.wrong.map(item => `<span class="not-bought-item">${gameConfig.itemsCatalog[item]?.emoji || "📦"}</span>`).join('');
+                let card = document.createElement('div');
+                card.className = "customer-intro-card";
+                card.innerHTML = `
+                    <div class="avatar-box"><div class="avatar-img">${cust.avatar}</div><div class="avatar-name">${cust.name}</div></div>
+                    <div class="bubble-text">"${cust.text}"<div class="basket-preview"><div class="preview-title">Basket:</div><div class="preview-items">${basketHTML}</div><div class="preview-title">Not Bought:</div><div class="preview-items">${notBoughtHTML}</div></div></div>`;
+                container.appendChild(card);
+            });
+        }
+
+        function startCampaignProgression() {
+            activeSessionState.currentCustomerIndex = 0;
+            loadActivity1Customer();
+            changeScreen('activity1-screen');
+        }
+
+        function loadActivity1Customer() {
+            let customer = gameConfig.customers[activeSessionState.currentCustomerIndex];
+            document.getElementById('act1-progress').innerText = `Customer ${activeSessionState.currentCustomerIndex + 1} of ${gameConfig.customers.length}`;
+            document.getElementById('act1-score').innerText = `Score: ${activeSessionState.scoreAct1}`;
+            document.getElementById('act1-customer-title').innerText = `${customer.name}'s Request`;
+            document.getElementById('act1-speech-text').innerText = `"${customer.text}"`;
+            document.getElementById('act1-explanation').style.display = 'none';
+            document.getElementById('act1-popup-overlay').style.display = 'none';
+            
+            let actionBtn = document.getElementById('act1-action-btn');
+            actionBtn.innerText = "Check Answer ✔"; actionBtn.setAttribute("onclick", "checkActivity1Answer()"); actionBtn.className = "btn btn-green";
+
+            let itemsPool = [...customer.correct, ...customer.wrong];
+            Object.keys(gameConfig.itemsCatalog).forEach(k => { if(!itemsPool.includes(k) && itemsPool.length < 8) itemsPool.push(k); });
+            itemsPool.sort(() => Math.random() - 0.5);
+
+            activeSessionState.act1AnswersSelected = [];
+            let optionsContainer = document.getElementById('act1-options-container');
+            optionsContainer.innerHTML = '';
+
+            itemsPool.forEach(itemKey => {
+                let itemData = gameConfig.itemsCatalog[itemKey] || {label: itemKey, emoji: "📦"};
+                let card = document.createElement('div');
+                card.className = "option-card";
+                card.dataset.itemKey = itemKey;
+                card.innerHTML = `<div class="option-emoji">${itemData.emoji}</div><div class="option-label">${itemData.label}</div>`;
+                card.addEventListener('click', () => {
+                    if(document.getElementById('act1-explanation').style.display === 'block') return;
+                    let idx = activeSessionState.act1AnswersSelected.indexOf(itemKey);
+                    if(idx > -1) { activeSessionState.act1AnswersSelected.splice(idx, 1); card.classList.remove('selected'); }
+                    else { activeSessionState.act1AnswersSelected.push(itemKey); card.classList.add('selected'); }
+                    playAudio('click');
+                });
+                optionsContainer.appendChild(card);
+            });
+        }
+
+        function checkActivity1Answer() {
+            let customer = gameConfig.customers[activeSessionState.currentCustomerIndex];
+            let cards = document.querySelectorAll('#act1-options-container .option-card');
+            let hasError = false;
+            
+            cards.forEach(card => {
+                let key = card.dataset.itemKey;
+                let isSelected = activeSessionState.act1AnswersSelected.includes(key);
+                let isCorrectItem = customer.correct.includes(key);
+                if(isCorrectItem) { card.classList.add('correct-ans'); if(!isSelected) hasError = true; }
+                else { if(isSelected) { card.classList.add('wrong-ans'); hasError = true; } }
+            });
+
+            const popupOverlay = document.getElementById('act1-popup-overlay');
+            const popupCard = document.getElementById('act1-popup-card');
+            const popupTitle = document.getElementById('act1-popup-title');
+            const popupText = document.getElementById('act1-popup-text');
+
+            if(!hasError) { 
+                playAudio('correct'); 
+                triggerConfettiBurst(); 
+                activeSessionState.scoreAct1 += 10; 
+
+                popupTitle.innerText = "🎉 Correct!";
+                popupTitle.style.color = "var(--color-success)";
+                popupCard.style.borderColor = "var(--color-success)";
+                popupText.innerHTML = `<strong>Great job!</strong> You found all correct items for ${customer.name}.<br><br><em>"${customer.explanation || ''}"</em>`;
+            } 
+            else { 
+                playAudio('wrong'); 
+
+                popupTitle.innerText = "❌ Not Quite!";
+                popupTitle.style.color = "var(--color-danger)";
+                popupCard.style.borderColor = "var(--color-danger)";
+                popupText.innerHTML = `Some items were missing or incorrect.<br><br><strong>Explanation:</strong> ${customer.explanation || 'Read the requested text carefully and try matching again next time!'}`;
+            }
+
+            // Show the dynamic pop-up
+            popupOverlay.style.display = "flex";
+
+            document.getElementById('act1-score').innerText = `Score: ${activeSessionState.scoreAct1}`;
+            let expBox = document.getElementById('act1-explanation');
+            expBox.innerText = customer.explanation || `Help ${customer.name} finish their checkout task properly.`; expBox.style.display = 'block';
+
+            let actionBtn = document.getElementById('act1-action-btn');
+            actionBtn.innerText = "Next Customer ➔"; actionBtn.setAttribute("onclick", "nextActivity1Customer()"); actionBtn.className = "btn btn-blue";
+        }
+
+        function closeAct1Popup() {
+            document.getElementById('act1-popup-overlay').style.display = 'none';
+            nextActivity1Customer();
+        }
+
+        function nextActivity1Customer() {
+            activeSessionState.currentCustomerIndex++;
+            if(activeSessionState.currentCustomerIndex < gameConfig.customers.length) { loadActivity1Customer(); } 
+            else { startActivity2Challenge(); }
+        }
+
+        /* ==========================================================================
+           ACTIVITY 2: SUPERMARKET MINI GAME (SHOPPING RUSH)
+           ========================================================================= */
+        function startActivity2Challenge() { activeSessionState.currentCustomerIndex = 0; activeSessionState.scoreAct2 = 0; changeScreen('activity2-screen'); loadActivity2CustomerRound(); }
+
+        function loadActivity2CustomerRound() {
+            clearInterval(activeSessionState.timerIntervalId);
+            let customer = gameConfig.customers[activeSessionState.currentCustomerIndex];
+            activeSessionState.act2ItemsCollected = [];
+            activeSessionState.timerRemainingSeconds = gameConfig.timerDuration;
+            
+            document.getElementById('act2-progress').innerText = `Customer ${activeSessionState.currentCustomerIndex + 1} of ${gameConfig.customers.length}`;
+            document.getElementById('act2-score').innerText = `Score: ${activeSessionState.scoreAct1 + activeSessionState.scoreAct2}`;
+            document.getElementById('act2-avatar').innerText = customer.avatar;
+            document.getElementById('act2-customer-name').innerText = customer.name;
+            document.getElementById('act2-speech-text').innerText = `"${customer.text}"`;
+            document.getElementById('rush-status-overlay').style.display = 'none';
+            document.getElementById('rush-status-buttons').style.display = 'none';
+            document.getElementById('act2-popup-overlay').style.display = 'none';
+
+            renderShelfItems();
+            renderShoppingCartDropzoneArea();
+            runActivityTimerEngine(false);
+        }
+
+        function renderShelfItems() {
+            const shelfGrid = document.getElementById('shelf-items-grid');
+            shelfGrid.innerHTML = '';
+            let keys = Object.keys(gameConfig.itemsCatalog);
+            if(gameConfig.shuffleItems) keys.sort(() => Math.random() - 0.5);
+
+            keys.forEach(key => {
+                let info = gameConfig.itemsCatalog[key];
+                let itemNode = document.createElement('div');
+                itemNode.className = "shelf-item";
+                itemNode.id = `shelf-item-${key.replace(/\s+/g, '_')}`;
+                itemNode.setAttribute('draggable', 'true');
+                itemNode.dataset.itemKey = key;
+                itemNode.innerHTML = `<div class="item-emoji">${info.emoji}</div><div class="item-label">${info.label}</div>`;
+
+                itemNode.addEventListener('dragstart', function(e) { this.classList.add('dragging'); e.dataTransfer.setData('text/plain', this.dataset.itemKey); });
+                itemNode.addEventListener('dragend', function() { this.classList.remove('dragging'); document.getElementById('shopping-cart-dropzone').classList.remove('drag-over'); });
+                
+                itemNode.addEventListener('touchstart', handleTouchStart, {passive: false});
+                itemNode.addEventListener('touchmove', handleTouchMove, {passive: false});
+                itemNode.addEventListener('touchend', handleTouchEnd);
+                shelfGrid.appendChild(itemNode);
+            });
+        }
+
+        function renderShoppingCartDropzoneArea() {
+            const dz = document.getElementById('shopping-cart-dropzone');
+            dz.innerHTML = '<div class="cart-label">🛒 DRAG ITEMS INTO CART HERE</div>';
+            dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag-over'); });
+            dz.addEventListener('dragleave', () => { dz.classList.remove('drag-over'); });
+            dz.addEventListener('drop', function(e) { e.preventDefault(); dz.classList.remove('drag-over'); let tk = e.dataTransfer.getData('text/plain'); if(tk) evalDrop(tk); });
+        }
+
+        function runActivityTimerEngine(isActivity3 = false) {
+            const tNode = document.getElementById(isActivity3 ? 'act3-timer' : 'act2-timer');
+            const secNode = document.getElementById(isActivity3 ? 'timer-sec-act3' : 'timer-sec');
+            
+            let updateStyles = () => {
+                secNode.innerText = activeSessionState.timerRemainingSeconds;
+                tNode.className = "hud-item " + (activeSessionState.timerRemainingSeconds > 10 ? 'timer-green' : (activeSessionState.timerRemainingSeconds > 5 ? 'timer-orange' : 'timer-red'));
+            };
+
+            updateStyles();
+            activeSessionState.timerIntervalId = setInterval(() => {
+                activeSessionState.timerRemainingSeconds--;
+                updateStyles();
+                if(activeSessionState.timerRemainingSeconds <= 5 && activeSessionState.timerRemainingSeconds > 0) playAudio('countdown');
+                if(activeSessionState.timerRemainingSeconds <= 0) { 
+                    clearInterval(activeSessionState.timerIntervalId); 
+                    if(isActivity3) handleAct3Timeout(); else handleTimeout(); 
+                }
+            }, 1000);
+        }
+
+        /* TOUCH EVENT TRIMS FOR DRAG AND DROP CAPABILITY (TABLETS/PHONES) */
+        function handleTouchStart(e) { activeTouchElementRef = this; this.classList.add('dragging'); e.preventDefault(); }
+        function handleTouchMove(e) {
+            if (!activeTouchElementRef) return; e.preventDefault();
+            let t = e.touches[0]; activeTouchElementRef.style.position = 'fixed'; activeTouchElementRef.style.left = `${t.clientX - 45}px`; activeTouchElementRef.style.top = `${t.clientY - 45}px`;
+            let dz = document.getElementById('shopping-cart-dropzone'); let r = dz.getBoundingClientRect();
+            if(t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom) dz.classList.add('drag-over'); else dz.classList.remove('drag-over');
+        }
+        function handleTouchEnd(e) {
+            if (!activeTouchElementRef) return; activeTouchElementRef.classList.remove('dragging');
+            let dz = document.getElementById('shopping-cart-dropzone'); dz.classList.remove('drag-over');
+            let r = dz.getBoundingClientRect(); let ft = e.changedTouches[0];
+            let isInside = (ft.clientX >= r.left && ft.clientX <= r.right && ft.clientY >= r.top && ft.clientY <= r.bottom);
+            let k = activeTouchElementRef.dataset.itemKey;
+            activeTouchElementRef.style.position = ''; activeTouchElementRef.style.left = ''; activeTouchElementRef.style.top = '';
+            if (isInside) evalDrop(k);
+            activeTouchElementRef = null;
+        }
+
+        function evalDrop(itemKey) {
+            let customer = gameConfig.customers[activeSessionState.currentCustomerIndex];
+            if(activeSessionState.act2ItemsCollected.includes(itemKey)) return;
+
+            if(customer.correct.includes(itemKey)) {
+                activeSessionState.act2ItemsCollected.push(itemKey);
+                playAudio('ding'); 
+                triggerConfettiBurst(); 
+                createFloatScore(`+10`, '#22C55E', 'shopping-cart-dropzone');
+                activeSessionState.scoreAct2 += 10;
+                document.getElementById('act2-score').innerText = `Score: ${activeSessionState.scoreAct1 + activeSessionState.scoreAct2}`;
+
+                let n = document.createElement('span'); n.innerText = gameConfig.itemsCatalog[itemKey].emoji; document.getElementById('shopping-cart-dropzone').appendChild(n);
+                if(activeSessionState.act2ItemsCollected.length === customer.correct.length) { clearInterval(activeSessionState.timerIntervalId); handleVictory(); }
+            } else {
+                playAudio('wrong'); createFloatScore(`-5`, '#EF4444', 'shopping-cart-dropzone');
+                activeSessionState.scoreAct2 = Math.max(0, activeSessionState.scoreAct2 - 5);
+                document.getElementById('act2-score').innerText = `Score: ${activeSessionState.scoreAct1 + activeSessionState.scoreAct2}`;
+                
+                let node = document.getElementById(`shelf-item-${itemKey.replace(/\s+/g, '_')}`);
+                if(node) { 
+                    node.classList.add('wiggle-element'); 
+                    setTimeout(() => { node.classList.remove('wiggle-element'); }, 600); 
+                }
+            }
+        }
+
+        function createFloatScore(t, c, parentId) {
+            let container = document.getElementById(parentId); let el = document.createElement('div');
+            el.className = "floating-score"; el.innerText = t; el.style.color = c; el.style.left = "45%"; el.style.top = "15%";
+            container.appendChild(el); setTimeout(() => el.remove(), 700);
+        }
+
+        function handleVictory() {
+            activeSessionState.act2TimeBonusTotal += activeSessionState.timerRemainingSeconds;
+            activeSessionState.act2IsSuccess = true;
+            triggerConfettiBurst(); 
+            playAudio('correct');
+
+            showAct2FeedbackPopup();
+        }
+
+        function handleTimeout() {
+            activeSessionState.act2IsSuccess = false;
+            playAudio('wrong');
+
+            showAct2FeedbackPopup();
+        }
+
+        function showAct2FeedbackPopup() {
+            let customer = gameConfig.customers[activeSessionState.currentCustomerIndex];
+            const overlay = document.getElementById('act2-popup-overlay');
+            const card = document.getElementById('act2-popup-card');
+            const title = document.getElementById('act2-popup-title');
+            const text = document.getElementById('act2-popup-text');
+            const actions = document.getElementById('act2-popup-actions');
+
+            if(activeSessionState.act2IsSuccess) {
+                title.innerText = "🎉 Shopping Complete!";
+                title.style.color = "var(--color-success)";
+                card.style.borderColor = "var(--color-success)";
+                text.innerHTML = `<strong>Terrific!</strong> You filled the cart perfectly with all requested items before the timer ran out.<br><br>Time Bonus: +${activeSessionState.timerRemainingSeconds}s`;
+                actions.innerHTML = `<button class="btn btn-blue" onclick="closeAct2Popup()">Continue ➔</button>`;
+            } else {
+                let missing = customer.correct.filter(x => !activeSessionState.act2ItemsCollected.includes(x)).map(x => gameConfig.itemsCatalog[x]?.emoji || "📦").join(' ');
+                title.innerText = "⏰ Time's Up!";
+                title.style.color = "var(--color-danger)";
+                card.style.borderColor = "var(--color-danger)";
+                text.innerHTML = `You ran out of time! You were still missing:<br><span style="font-size:2.2rem; margin:10px 0; display:block;">${missing || "📦"}</span>`;
+                actions.innerHTML = `
+                    <button class="btn btn-red" onclick="retryCurrentAct2Customer()">Try Again 🔄</button>
+                    <button class="btn btn-orange" onclick="closeAct2Popup()">Skip Customer ➔</button>
+                `;
+            }
+            overlay.style.display = "flex";
+        }
+
+        function closeAct2Popup() {
+            document.getElementById('act2-popup-overlay').style.display = 'none';
+            nextAct2Customer();
+        }
+
+        function retryCurrentAct2Customer() { 
+            document.getElementById('act2-popup-overlay').style.display = 'none';
+            loadActivity2CustomerRound(); 
+        }
+        
+        function nextAct2Customer() {
+            activeSessionState.currentCustomerIndex++;
+            if(activeSessionState.currentCustomerIndex < gameConfig.customers.length) {
+                loadActivity2CustomerRound();
+            } else {
+                startActivity3Challenge();
+            }
+        }
+
+        /* ==========================================================================
+           ACTIVITY 3: CHECKOUT SCANNER & BILLING ENGINE
+           ========================================================================== */
+        function startActivity3Challenge() {
+            if(!activeSessionState.isStandaloneAct3) {
+                activeSessionState.currentCustomerIndex = 0;
+            }
+            activeSessionState.scoreAct3 = 0;
+            changeScreen('activity3-screen');
+            loadActivity3Round();
+        }
+
+        function loadActivity3Round() {
+            if(!gameConfig.customers || gameConfig.customers.length === 0) {
+                alert("No customers configured! Please check your settings panel.");
+                returnToMainMenu();
+                return;
+            }
+            clearInterval(activeSessionState.timerIntervalId);
+            let customer = gameConfig.customers[activeSessionState.currentCustomerIndex];
+            activeSessionState.act3ItemsScanned = [];
+            activeSessionState.timerRemainingSeconds = gameConfig.timerDuration;
+
+            document.getElementById('act3-progress').innerText = `Round ${activeSessionState.currentCustomerIndex + 1} of ${gameConfig.customers.length}`;
+            let displayedBaseScore = activeSessionState.isStandaloneAct3 ? activeSessionState.scoreAct3 : (activeSessionState.scoreAct1 + activeSessionState.scoreAct2 + activeSessionState.scoreAct3);
+            document.getElementById('act3-score').innerText = `Score: ${displayedBaseScore}`;
+            document.getElementById('act3-avatar').innerText = customer.avatar;
+            document.getElementById('act3-customer-name').innerText = customer.name;
+            document.getElementById('act3-speech-text').innerText = `"${customer.text}"`;
+            document.getElementById('act3-status-overlay').style.display = 'none';
+            document.getElementById('act3-status-buttons').style.display = 'none';
+            document.getElementById('act3-popup-overlay').style.display = 'none';
+            document.getElementById('act3-scanned-summary').innerText = "Current Total Scanned: $0";
+
+            let beltPool = [...customer.correct];
+            let extraOptions = Object.keys(gameConfig.itemsCatalog).filter(k => !beltPool.includes(k));
+            extraOptions.sort(() => Math.random() - 0.5);
+            
+            while(beltPool.length < 6 && extraOptions.length > 0) {
+                beltPool.push(extraOptions.pop());
+            }
+            beltPool = beltPool.slice(0, 6);
+            beltPool.sort(() => Math.random() - 0.5);
+
+            renderConveyorBelt(beltPool, customer);
+            renderBillingChoicePanel(customer);
+            runActivityTimerEngine(true);
+        }
+
+        function renderConveyorBelt(itemsArray, customer) {
+            const belt = document.getElementById('act3-conveyor-belt');
+            belt.innerHTML = '';
+
+            itemsArray.forEach(key => {
+                let info = gameConfig.itemsCatalog[key] || { emoji: "📦", label: key, price: 1 };
+                let itemCard = document.createElement('div');
+                itemCard.className = "scanner-item";
+                itemCard.innerHTML = `
+                    <div class="laser-line"></div>
+                    <div style="font-size:2.2rem;">${info.emoji}</div>
+                    <div style="font-size:0.8rem; font-weight:bold; text-align:center;">${info.label}</div>
+                    <div class="price-tag">$${info.price}</div>
+                `;
+
+                itemCard.addEventListener('click', function() {
+                    let laser = itemCard.querySelector('.laser-line');
+                    laser.classList.remove('laser-active');
+                    void laser.offsetWidth; 
+                    laser.classList.add('laser-active');
+                    
+                    playAudio('ding');
+
+                    if(!activeSessionState.act3ItemsScanned.includes(key)) {
+                        activeSessionState.act3ItemsScanned.push(key);
+                        itemCard.classList.add('scanned');
+                        updateCurrentScannedReceipt();
+                    } else {
+                        let idx = activeSessionState.act3ItemsScanned.indexOf(key);
+                        activeSessionState.act3ItemsScanned.splice(idx, 1);
+                        itemCard.classList.remove('scanned');
+                        updateCurrentScannedReceipt();
+                    }
+                });
+
+                belt.appendChild(itemCard);
+            });
+        }
+
+        function updateCurrentScannedReceipt() {
+            let sum = 0;
+            activeSessionState.act3ItemsScanned.forEach(k => {
+                sum += (gameConfig.itemsCatalog[k]?.price || 0);
+            });
+            document.getElementById('act3-scanned-summary').innerText = `Current Total Scanned: $${sum}`;
+        }
+
+        function renderBillingChoicePanel(customer) {
+            const container = document.getElementById('act3-choices-container');
+            container.innerHTML = '';
+
+            let correctSum = 0;
+            customer.correct.forEach(k => { correctSum += (gameConfig.itemsCatalog[k]?.price || 0); });
+
+            let choices = new Set([correctSum]);
+            while(choices.size < 6) {
+                let dev = Math.floor(Math.random() * 8) + 1;
+                let alt = Math.random() > 0.5 ? correctSum + dev : Math.max(1, correctSum - dev);
+                choices.add(alt);
+            }
+
+            let sortedChoices = Array.from(choices).sort((a,b) => a - b);
+            sortedChoices.forEach(val => {
+                let btn = document.createElement('button');
+                btn.className = "choice-btn";
+                btn.innerText = `$${val}`;
+                btn.onclick = () => evalAct3BillingChoice(val, correctSum, customer);
+                container.appendChild(btn);
+            });
+        }
+
+        function evalAct3BillingChoice(chosenVal, correctVal, customer) {
+            let matchPerfect = true;
+            customer.correct.forEach(item => {
+                if(!activeSessionState.act3ItemsScanned.includes(item)) matchPerfect = false;
+            });
+            if(activeSessionState.act3ItemsScanned.length !== customer.correct.length) {
+                matchPerfect = false;
+            }
+
+            if(chosenVal === correctVal && matchPerfect) {
+                clearInterval(activeSessionState.timerIntervalId);
+                activeSessionState.scoreAct3 += 10;
+                activeSessionState.act3TimeBonusTotal += activeSessionState.timerRemainingSeconds;
+                activeSessionState.act3IsSuccess = true;
+                
+                triggerConfettiBurst();
+                playAudio('correct');
+                createFloatScore("+10", "#22C55E", "act3-choices-container");
+                showAct3FeedbackPopup();
+            } else {
+                playAudio('wrong');
+                createFloatScore("-5", "#EF4444", "act3-choices-container");
+                activeSessionState.scoreAct3 = Math.max(0, activeSessionState.scoreAct3 - 5);
+                let displayedBaseScore = activeSessionState.isStandaloneAct3 ? activeSessionState.scoreAct3 : (activeSessionState.scoreAct1 + activeSessionState.scoreAct2 + activeSessionState.scoreAct3);
+                document.getElementById('act3-score').innerText = `Score: ${displayedBaseScore}`;
+                
+                activeSessionState.act3IsSuccess = false;
+                showAct3FeedbackPopup(matchPerfect);
+            }
+        }
+
+        function handleAct3Timeout() {
+            activeSessionState.act3IsSuccess = false;
+            playAudio('wrong');
+            showAct3FeedbackPopup(false, true);
+        }
+
+        function showAct3FeedbackPopup(isSumIssueOnly = false, isTimeout = false) {
+            let customer = gameConfig.customers[activeSessionState.currentCustomerIndex];
+            const overlay = document.getElementById('act3-popup-overlay');
+            const card = document.getElementById('act3-popup-card');
+            const title = document.getElementById('act3-popup-title');
+            const text = document.getElementById('act3-popup-text');
+            const actions = document.getElementById('act3-popup-actions');
+
+            if(activeSessionState.act3IsSuccess) {
+                title.innerText = "🧾 Perfect Register!";
+                title.style.color = "var(--color-success)";
+                card.style.borderColor = "var(--color-success)";
+                text.innerHTML = `<strong>Fantastic!</strong> You scanned exactly the right items and matched the correct calculation of <strong>$${activeSessionState.act3ItemsScanned.reduce((acc, k) => acc + (gameConfig.itemsCatalog[k]?.price || 0), 0)}</strong>!`;
+                actions.innerHTML = `<button class="btn btn-blue" onclick="closeAct3Popup()">Continue ➔</button>`;
+            } else {
+                title.style.color = "var(--color-danger)";
+                card.style.borderColor = "var(--color-danger)";
+                
+                if (isTimeout) {
+                    let missingEmojis = customer.correct.map(x => gameConfig.itemsCatalog[x]?.emoji || "📦").join(' ');
+                    title.innerText = "⏰ Checkout Timeout!";
+                    text.innerHTML = `You ran out of time! The correct checkout target items were:<br><span style="font-size:2.2rem; display:block; margin-top:10px;">${missingEmojis}</span>`;
+                } else if (isSumIssueOnly) {
+                    title.innerText = "❌ Math Error!";
+                    text.innerHTML = `You scanned the right items, but chose the wrong total dollar amount bill! Recalculate your items carefully.`;
+                } else {
+                    title.innerText = "❌ Mismatch Scanned Items!";
+                    text.innerHTML = `Make sure you are scanning <strong>ONLY</strong> the items requested in the customer side text panel! Avoid items they skipped.`;
+                }
+
+                actions.innerHTML = `
+                    <button class="btn btn-red" onclick="retryCurrentAct3Customer()">Try Again 🔄</button>
+                    <button class="btn btn-orange" onclick="closeAct3Popup()">Skip Round ➔</button>
+                `;
+            }
+            overlay.style.display = "flex";
+        }
+
+        function closeAct3Popup() {
+            document.getElementById('act3-popup-overlay').style.display = 'none';
+            nextAct3Customer();
+        }
+
+        function retryCurrentAct3Customer() { 
+            document.getElementById('act3-popup-overlay').style.display = 'none';
+            loadActivity3Round(); 
+        }
+
+        function nextAct3Customer() {
+            activeSessionState.currentCustomerIndex++;
+            if(activeSessionState.currentCustomerIndex < gameConfig.customers.length) {
+                loadActivity3Round();
+            } else {
+                displayFinalGameResults();
+            }
+        }
+
+        /* ==========================================================================
+           FINAL RESULTS MATRIX COMPILATION
+           ========================================================================== */
+        function displayFinalGameResults() {
+            changeScreen('results-screen'); playAudio('victory');
+            
+            let act1Max = gameConfig.customers.length * 10;
+            let act2Max = gameConfig.customers.length * 10;
+            let act3Max = gameConfig.customers.length * 10;
+            
+            let totalPossibleBase = act1Max + act2Max + act3Max;
+            let totalTimeBonus = activeSessionState.act2TimeBonusTotal + activeSessionState.act3TimeBonusTotal;
+            
+            if(activeSessionState.isStandaloneAct3) {
+                document.getElementById('res-act1-score').innerText = "Skipped (Standalone)";
+                document.getElementById('res-act2-score').innerText = "Skipped (Standalone)";
+                document.getElementById('res-act3-score').innerText = `${activeSessionState.scoreAct3} / ${act3Max}`;
+                let combined = activeSessionState.scoreAct3 + activeSessionState.act3TimeBonusTotal;
+                document.getElementById('res-time-bonus').innerText = `+${activeSessionState.act3TimeBonusTotal}`;
+                document.getElementById('res-total-score').innerText = `${combined} Points`;
+                
+                let badge = "⭐", rank = "Keep Practising!";
+                if(combined >= 70) { badge = "🥇"; rank = "Master Cashier!"; triggerConfettiBurst(); } 
+                else if(combined >= 50) { badge = "🥈"; rank = "Pro Scanner!"; } 
+                else if(combined >= 30) { badge = "🥉"; rank = "Junior Clerk!"; }
+                document.getElementById('res-badge').innerText = badge; document.getElementById('res-rank-title').innerText = rank;
+            } else {
+                document.getElementById('res-act1-score').innerText = `${activeSessionState.scoreAct1} / ${act1Max}`;
+                document.getElementById('res-act2-score').innerText = `${activeSessionState.scoreAct2} / ${act2Max}`;
+                document.getElementById('res-act3-score').innerText = `${activeSessionState.scoreAct3} / ${act3Max}`;
+                
+                let combined = activeSessionState.scoreAct1 + activeSessionState.scoreAct2 + activeSessionState.scoreAct3 + totalTimeBonus;
+                document.getElementById('res-time-bonus').innerText = `+${totalTimeBonus}`;
+                document.getElementById('res-total-score').innerText = `${combined} Points`;
+
+                let badge = "⭐", rank = "Keep Practising!";
+                if(combined >= (gameConfig.customers.length * 25)) { badge = "🥇"; rank = "Grand Supermarket Conqueror! 🏆"; triggerConfettiBurst(); } 
+                else if(combined >= (gameConfig.customers.length * 18)) { badge = "🥈"; rank = "Excellent Shopper!"; } 
+                else if(combined >= (gameConfig.customers.length * 12)) { badge = "🥉"; rank = "Good Job!"; }
+                document.getElementById('res-badge').innerText = badge; document.getElementById('res-rank-title').innerText = rank;
+            }
+        }
+
+        function triggerConfettiBurst() {
+            if(!gameConfig.confettiActive) return;
+            const colors = ['#0EA5E9', '#F59E0B', '#22C55E', '#EF4444', '#EC4899'];
+            for(let i=0; i<40; i++) {
+                let c = document.createElement('div'); c.className = "confetti"; c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                c.style.left = Math.random() * 100 + 'vw'; c.style.top = '-10px'; c.style.transform = `scale(${Math.random() * 0.5 + 0.5})`;
+                c.style.animationDelay = (Math.random() * 0.3) + 's'; c.style.animationDuration = (Math.random() * 1 + 1.2) + 's';
+                document.body.appendChild(c); setTimeout(() => c.remove(), 2500);
+            }
+        }
+
+        /* ==========================================================================
+           TEACHER ADMINISTRATION SYSTEM UTILITIES
+           ========================================================================== */
+        function buildTeacherSettingsUI() {
+            document.getElementById('set-toggle-bgm').checked = gameConfig.audioBgmActive;
+            document.getElementById('set-toggle-sfx').checked = gameConfig.audioSfxActive;
+            document.getElementById('set-toggle-confetti').checked = gameConfig.confettiActive;
+            document.getElementById('set-toggle-animations').checked = gameConfig.animationsActive;
+            document.getElementById('set-vol-bgm').value = gameConfig.volumeBgm;
+            document.getElementById('set-vol-sfx').value = gameConfig.volumeSfx;
+            document.getElementById('set-timer-duration').value = gameConfig.timerDuration;
+            document.getElementById('set-shuffle-customers').checked = gameConfig.shuffleCustomers;
+            document.getElementById('set-shuffle-items').checked = gameConfig.shuffleItems;
+
+            renderTeacherCustomersList();
+        }
+
+        function renderTeacherCustomersList() {
+            const container = document.getElementById('teacher-customers-edit-container'); 
+            container.innerHTML = '';
+            
+            gameConfig.customers.forEach((cust, idx) => {
+                let row = document.createElement('div'); 
+                row.className = "teacher-edit-item";
+                row.innerHTML = `
+                    <button class="btn btn-red" style="position: absolute; top: 10px; right: 10px; font-size: 0.75rem; padding: 4px 8px; margin: 0;" onclick="removeCustomerFromSettings(${idx})">❌ Remove</button>
+                    <div style="font-weight:bold; margin-bottom:4px; color:var(--color-primary-dark)">Customer Row Index: ${idx + 1} (ID: ${cust.id})</div>
+                    <div style="display:grid; grid-template-columns:100px 1fr; gap:5px; margin-bottom:4px;"><label>Name:</label><input type="text" value="${cust.name}" class="edit-cust-name"></div>
+                    <div style="display:grid; grid-template-columns:100px 1fr; gap:5px; margin-bottom:4px;"><label>Avatar:</label><input type="text" value="${cust.avatar}" class="edit-cust-avatar" style="width:40px;"></div>
+                    <div style="display:grid; grid-template-columns:100px 1fr; gap:5px; margin-bottom:4px;"><label>Text Sentence:</label><textarea class="edit-cust-text" rows="2" style="width:100%;">${cust.text}</textarea></div>
+                    <div style="display:grid; grid-template-columns:100px 1fr; gap:5px; margin-bottom:4px;"><label>Correct Items:</label><input type="text" value="${cust.correct.join(', ')}" class="edit-cust-correct" placeholder="e.g. Bread, Milk"></div>
+                    <div style="display:grid; grid-template-columns:100px 1fr; gap:5px; margin-bottom:4px;"><label>Wrong Items:</label><input type="text" value="${cust.wrong ? cust.wrong.join(', ') : ''}" class="edit-cust-wrong" placeholder="e.g. Apple"></div>
+                    <div style="display:grid; grid-template-columns:100px 1fr; gap:5px;"><label>Explanation:</label><input type="text" value="${cust.explanation || ''}" class="edit-cust-explanation" placeholder="Context prompt rule feedback text"></div>`;
+                container.appendChild(row);
+            });
+        }
+
+        function addNewCustomerToSettings() {
+            scrapeSettingsCurrentInputs();
+            
+            let nextId = gameConfig.customers.length > 0 ? Math.max(...gameConfig.customers.map(c => c.id)) + 1 : 1;
+            gameConfig.customers.push({
+                id: nextId,
+                name: "New Student",
+                avatar: "🧑",
+                text: "I want to buy Bread and Milk. I do not want Eggs.",
+                correct: ["Bread", "Milk"],
+                wrong: ["Eggs"],
+                explanation: "Eggs were not chosen on purpose."
+            });
+            renderTeacherCustomersList();
+        }
+
+        function removeCustomerFromSettings(index) {
+            scrapeSettingsCurrentInputs();
+            gameConfig.customers.splice(index, 1);
+            renderTeacherCustomersList();
+        }
+
+        function scrapeSettingsCurrentInputs() {
+            const cards = document.querySelectorAll('#teacher-customers-edit-container .teacher-edit-item');
+            cards.forEach((card, idx) => {
+                if (gameConfig.customers[idx]) {
+                    gameConfig.customers[idx].name = card.querySelector('.edit-cust-name').value;
+                    gameConfig.customers[idx].avatar = card.querySelector('.edit-cust-avatar').value;
+                    gameConfig.customers[idx].text = card.querySelector('.edit-cust-text').value;
+                    gameConfig.customers[idx].correct = card.querySelector('.edit-cust-correct').value.split(',').map(x => x.trim()).filter(x => x.length > 0);
+                    gameConfig.customers[idx].wrong = card.querySelector('.edit-cust-wrong').value.split(',').map(x => x.trim()).filter(x => x.length > 0);
+                    gameConfig.customers[idx].explanation = card.querySelector('.edit-cust-explanation').value;
+                }
+            });
+        }
+
+        function saveSettingsForm() {
+            gameConfig.audioBgmActive = document.getElementById('set-toggle-bgm').checked;
+            gameConfig.audioSfxActive = document.getElementById('set-toggle-sfx').checked;
+            gameConfig.confettiActive = document.getElementById('set-toggle-confetti').checked;
+            gameConfig.animationsActive = document.getElementById('set-toggle-animations').checked;
+            gameConfig.volumeBgm = parseFloat(document.getElementById('set-vol-bgm').value);
+            gameConfig.volumeSfx = parseFloat(document.getElementById('set-vol-sfx').value);
+            gameConfig.timerDuration = parseInt(document.getElementById('set-timer-duration').value) || 30;
+            gameConfig.shuffleCustomers = document.getElementById('set-shuffle-customers').checked;
+            gameConfig.shuffleItems = document.getElementById('set-shuffle-items').checked;
+
+            scrapeSettingsCurrentInputs();
+
+            if(gameConfig.customers.length === 0) {
+                alert("Warning: You must have at least one active customer sentence configuration rule set up!");
+                return;
+            }
+
+            localStorage.setItem('supermarket_game_config', JSON.stringify(gameConfig));
+            if(!gameConfig.audioBgmActive) stopAudio('bgm'); else playAudio('bgm');
+            alert("Settings saved successfully! 👍"); 
+            changeScreen('home-screen');
+        }
+
+        function resetDefaultSettings() {
+            if(confirm("Revert all configurations to factory defaults?")) {
+                localStorage.removeItem('supermarket_game_config'); location.reload();
+            }
+        }
+
+        function exportTeacherData() {
+            scrapeSettingsCurrentInputs();
+            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(gameConfig, null, 2));
+            let dl = document.createElement('a'); dl.setAttribute("href", dataStr); dl.setAttribute("download", "supermarket_challenge_config.json");
+            document.body.appendChild(dl); dl.click(); dl.remove();
+        }
+
+        function importTeacherData(event) {
+            const r = new FileReader();
+            r.onload = function() {
+                try {
+                    let parsed = JSON.parse(r.result);
+                    if(parsed.customers && parsed.itemsCatalog) { gameConfig = Object.assign(gameConfig, parsed); localStorage.setItem('supermarket_game_config', JSON.stringify(gameConfig)); buildTeacherSettingsUI(); alert("Imported successfully! 📑"); }
+                } catch(e) { alert("Failed to parse file."); }
+            };
+            r.readAsText(event.target.files[0]);
+        }
+    </script>
+</body>
+</html>
